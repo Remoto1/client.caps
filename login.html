@@ -1,0 +1,169 @@
+{% extends "base.html" %}
+{% block title %}Login • AI Athlete Monitor{% endblock %}
+
+{% block content %}
+<div class="min-h-screen flex items-center justify-center px-4 py-10 bg-slate-950
+            bg-[radial-gradient(circle_at_top,_#0ea5e9_0,_transparent_55%),_radial-gradient(circle_at_bottom,_#6366f1_0,_transparent_55%)]">
+
+  <div class="max-w-5xl w-full grid md:grid-cols-2 gap-10 items-center">
+    <!-- Left: Hero / Copy -->
+    <div class="hidden md:block space-y-6 text-slate-100">
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-sky-400/40
+                  bg-sky-500/10 text-[11px] uppercase tracking-[0.18em]">
+        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+        Smart Training Analysis
+      </div>
+
+      <h1 class="text-3xl lg:text-4xl font-semibold leading-tight">
+        AI‑Powered <span class="text-sky-400">Athlete Performance</span><br>
+        Monitoring System
+      </h1>
+
+      <p class="text-sm lg:text-base text-slate-300/80 max-w-md">
+        Log in to track training load, fatigue, and heart rate trends with real‑time AI alerts
+        to help prevent overtraining and support safer, more effective sessions.
+      </p>
+
+      <ul class="text-sm text-slate-300/90 space-y-2">
+        <li class="flex items-start gap-2">
+          <span class="mt-1 h-1.5 w-1.5 rounded-full bg-sky-400"></span>
+          Instant fatigue and heart‑rate risk detection.
+        </li>
+        <li class="flex items-start gap-2">
+          <span class="mt-1 h-1.5 w-1.5 rounded-full bg-emerald-400"></span>
+          Smart training recommendations tailored for student‑athletes.
+        </li>
+        <li class="flex items-start gap-2">
+          <span class="mt-1 h-1.5 w-1.5 rounded-full bg-violet-400"></span>
+          Simple web interface for schools and sports programs.
+        </li>
+      </ul>
+    </div>
+
+    <!-- Right: Login Card -->
+    <div class="relative">
+      <!-- Glow border -->
+      <div class="absolute -inset-[1px] rounded-3xl bg-gradient-to-br
+                  from-sky-500/60 via-transparent to-violet-500/60 blur opacity-70"></div>
+
+      <div class="relative rounded-3xl border border-slate-700/60 bg-slate-900/80
+                  backdrop-blur-xl shadow-2xl px-6 py-7 sm:px-8 sm:py-8">
+        <div class="flex items-center justify-between mb-5">
+          <div>
+            <p class="text-xs uppercase tracking-[0.24em] text-slate-400">Welcome back</p>
+            <h2 class="text-xl font-semibold text-slate-50">Athlete Sign In</h2>
+          </div>
+          <div class="h-9 w-9 rounded-2xl bg-sky-500/15 border border-sky-400/40
+                      flex items-center justify-center text-sky-300 text-xs font-semibold">
+            AI
+          </div>
+        </div>
+
+        <!-- Flash messages -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+        <div class="space-y-2 mb-4">
+          {% for category, message in messages %}
+          <div class="
+              text-xs px-3 py-2 rounded-xl
+              {% if category == 'success' %}bg-emerald-500/15 text-emerald-300 border border-emerald-500/40{% endif %}
+              {% if category == 'error' %}bg-rose-500/15 text-rose-300 border border-rose-500/40{% endif %}
+              {% if category == 'info' %}bg-sky-500/10 text-sky-200 border border-sky-500/40{% endif %}
+          ">
+            {{ message }}
+          </div>
+          {% endfor %}
+        </div>
+        {% endif %}
+        {% endwith %}
+
+        <form method="POST" action="{{ url_for('login') }}" class="space-y-4">
+          <div class="space-y-1.5">
+            <label for="email" class="text-xs font-medium text-slate-200 tracking-wide">
+              Email address
+            </label>
+            <div class="relative">
+              <input
+                id="email"
+                name="email"
+                type="email"
+                required
+                autocomplete="email"
+                class="w-full rounded-2xl bg-slate-900/70 border border-slate-600/70
+                       px-3.5 py-2.5 text-sm text-slate-50 placeholder:text-slate-500
+                       focus:outline-none focus:ring-2 focus:ring-sky-400/70
+                       focus:border-sky-400/70 transition"
+                placeholder="name@example.com"
+              >
+              <span class="pointer-events-none absolute inset-y-0 right-3 flex items-center
+                           text-slate-500 text-xs">
+                @plmun.edu
+              </span>
+            </div>
+          </div>
+
+          <div class="space-y-1.5">
+            <label for="password" class="text-xs font-medium text-slate-200 tracking-wide">
+              Password
+            </label>
+            <input
+              id="password"
+              name="password"
+              type="password"
+              required
+              autocomplete="current-password"
+              class="w-full rounded-2xl bg-slate-900/70 border border-slate-600/70
+                     px-3.5 py-2.5 text-sm text-slate-50 placeholder:text-slate-500
+                     focus:outline-none focus:ring-2 focus:ring-sky-400/70
+                     focus:border-sky-400/70 transition"
+              placeholder="Enter your password"
+            >
+          </div>
+
+          <div class="flex items-center justify-between text-[11px] text-slate-400">
+            <label class="inline-flex items-center gap-2 cursor-pointer select-none">
+              <input
+                type="checkbox"
+                name="remember_me"
+                class="h-3.5 w-3.5 rounded border-slate-500/70 bg-slate-900/80
+                       text-sky-400 focus:ring-sky-400/80"
+              >
+              <span>Remember this device</span>
+            </label>
+            <span class="text-slate-500">Student‑athletes only</span>
+          </div>
+
+          <button
+            type="submit"
+            class="w-full inline-flex items-center justify-center gap-2 rounded-2xl
+                   bg-gradient-to-r from-sky-400 via-blue-500 to-violet-500
+                   text-slate-950 text-sm font-semibold py-2.5 shadow-lg
+                   shadow-sky-500/25 hover:from-sky-300 hover:via-blue-400
+                   hover:to-violet-400 transition"
+          >
+            Continue to dashboard
+          </button>
+        </form>
+
+        <p class="mt-5 text-[11px] text-center text-slate-400">
+          No athlete account yet?
+          <a href="{{ url_for('register') }}"
+             class="text-sky-300 hover:text-sky-200 underline underline-offset-4">
+            Register for access
+          </a>
+        </p>
+
+        {% if current_user.is_authenticated %}
+        <p class="mt-2 text-[11px] text-center text-slate-500">
+          Already signed in?
+          <a href="{{ url_for('dashboard') }}"
+             class="text-sky-300 hover:text-sky-200 underline underline-offset-4">
+            Go to dashboard
+          </a>
+        </p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

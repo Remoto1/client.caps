@@ -1,0 +1,207 @@
+{% extends "base.html" %}
+
+{% block title %}New Session • AI Athlete Monitor{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-slate-950 bg-[radial-gradient(circle_at_top,_#0ea5e9_0,_transparent_55%),_radial-gradient(circle_at_bottom,_#6366f1_0,_transparent_55%)]">
+  <div class="max-w-4xl mx-auto px-4 sm:px-6 py-8 space-y-6">
+
+    <!-- Header -->
+    <div class="flex items-center justify-between gap-3">
+      <div>
+        <p class="text-xs uppercase tracking-[0.24em] text-slate-400">Log training session</p>
+        <h1 class="text-2xl font-semibold text-slate-50">
+          Record today’s workload
+        </h1>
+        <p class="mt-1 text-sm text-slate-400">
+          Enter heart rate, duration, and fatigue so the system can generate AI‑based alerts and recommendations.
+        </p>
+      </div>
+      <a href="{{ url_for('dashboard') }}"
+         class="hidden sm:inline-flex items-center gap-1 px-3 py-1.5 rounded-full border border-slate-600/70
+                text-[11px] text-slate-200 hover:border-sky-400/70 hover:text-sky-200">
+        ← Back to dashboard
+      </a>
+    </div>
+
+    <!-- Flash messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+    <div class="space-y-2">
+      {% for category, message in messages %}
+      <div class="
+          text-xs px-3 py-2 rounded-xl
+          {% if category == 'success' %}bg-emerald-500/15 text-emerald-300 border border-emerald-500/40{% endif %}
+          {% if category == 'error' %}bg-rose-500/15 text-rose-300 border border-rose-500/40{% endif %}
+          {% if category == 'info' %}bg-sky-500/10 text-sky-200 border border-sky-500/40{% endif %}
+      ">
+        {{ message }}
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+    {% endwith %}
+
+    <!-- Form card -->
+    <div class="relative">
+      <div class="absolute -inset-[1px] rounded-3xl bg-gradient-to-br
+                  from-sky-500/60 via-transparent to-emerald-500/60 blur opacity-70"></div>
+
+      <div class="relative rounded-3xl border border-slate-700/70 bg-slate-900/80
+                  backdrop-blur-xl shadow-2xl px-6 py-7 sm:px-8 sm:py-8">
+        <form method="POST" action="{{ url_for('input_training') }}" class="space-y-5">
+
+          <div class="grid sm:grid-cols-3 gap-4">
+            <div class="space-y-1.5">
+              <label for="heart_rate" class="text-xs font-medium text-slate-200 tracking-wide">
+                Heart rate (bpm)
+              </label>
+              <input
+                id="heart_rate"
+                name="heart_rate"
+                type="number"
+                min="40"
+                max="220"
+                required
+                class="w-full rounded-2xl bg-slate-900/70 border border-slate-600/70
+                       px-3.5 py-2.5 text-sm text-slate-50 placeholder:text-slate-500
+                       focus:outline-none focus:ring-2 focus:ring-sky-400/70
+                       focus:border-sky-400/70 transition"
+                placeholder="e.g. 155"
+              >
+              <p class="text-[11px] text-slate-500">
+                Resting 40–60 · High‑intensity often 160+ bpm.
+              </p>
+            </div>
+
+            <div class="space-y-1.5">
+              <label for="duration" class="text-xs font-medium text-slate-200 tracking-wide">
+                Duration (minutes)
+              </label>
+              <input
+                id="duration"
+                name="duration"
+                type="number"
+                min="1"
+                max="240"
+                required
+                class="w-full rounded-2xl bg-slate-900/70 border border-slate-600/70
+                       px-3.5 py-2.5 text-sm text-slate-50 placeholder:text-slate-500
+                       focus:outline-none focus:ring-2 focus:ring-sky-400/70
+                       focus:border-sky-400/70 transition"
+                placeholder="e.g. 60"
+              >
+              <p class="text-[11px] text-slate-500">
+                Include warm‑up and cool‑down.
+              </p>
+            </div>
+
+            <div class="space-y-1.5">
+              <label for="fatigue_level" class="text-xs font-medium text-slate-200 tracking-wide">
+                Fatigue level (1–10)
+              </label>
+              <input
+                id="fatigue_level"
+                name="fatigue_level"
+                type="number"
+                step="0.5"
+                min="1"
+                max="10"
+                required
+                class="w-full rounded-2xl bg-slate-900/70 border border-slate-600/70
+                       px-3.5 py-2.5 text-sm text-slate-50 placeholder:text-slate-500
+                       focus:outline-none focus:ring-2 focus:ring-sky-400/70
+                       focus:border-sky-400/70 transition"
+                placeholder="e.g. 7.5"
+              >
+              <p class="text-[11px] text-slate-500">
+                1 = very fresh · 10 = extreme exhaustion.
+              </p>
+            </div>
+          </div>
+
+          <div class="space-y-1.5">
+            <label for="notes" class="text-xs font-medium text-slate-200 tracking-wide">
+              Notes (optional)
+            </label>
+            <textarea
+              id="notes"
+              name="notes"
+              rows="3"
+              class="w-full rounded-2xl bg-slate-900/70 border border-slate-600/70
+                     px-3.5 py-2.5 text-sm text-slate-50 placeholder:text-slate-500
+                     focus:outline-none focus:ring-2 focus:ring-sky-400/70
+                     focus:border-sky-400/70 transition resize-none"
+              placeholder="Describe how the session felt, injuries, sleep, or other context."
+            ></textarea>
+          </div>
+
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pt-2">
+            <p class="text-[11px] text-slate-400 max-w-sm">
+              After saving, the system will analyze this session together with your recent history
+              to detect risk and update recommendations.
+            </p>
+            <button
+              type="submit"
+              class="inline-flex items-center justify-center gap-2 rounded-2xl
+                     bg-gradient-to-r from-sky-400 via-blue-500 to-violet-500
+                     text-slate-950 text-sm font-semibold px-5 py-2.5 shadow-lg
+                     shadow-sky-500/25 hover:from-sky-300 hover:via-blue-400
+                     hover:to-violet-400 transition"
+            >
+              Save session & analyze
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+  </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const trainingForm = document.getElementById('trainingForm');
+        
+        trainingForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            
+            const trainingData = {
+                heartRate: parseInt(document.getElementById('heartRate').value),
+                duration: parseInt(document.getElementById('duration').value),
+                fatigueLevel: parseInt(document.getElementById('fatigue').value),
+                notes: document.getElementById('notes').value
+            };
+            
+            // Store in session
+            sessionManager.setCurrentTraining(trainingData);
+            
+            // Add alerts if needed
+            if (trainingData.heartRate > 180) {
+                sessionManager.addSessionAlert({
+                    type: 'high-heart-rate',
+                    title: '⚠️ High Heart Rate',
+                    description: `Heart rate: ${trainingData.heartRate} bpm`,
+                    priority: 'high',
+                    action: 'Reduce intensity'
+                });
+            }
+            
+            if (trainingData.fatigueLevel > 8) {
+                sessionManager.addSessionAlert({
+                    type: 'high-fatigue',
+                    title: '⚠️ High Fatigue',
+                    description: `Fatigue: ${trainingData.fatigueLevel}/10`,
+                    priority: 'high',
+                    action: 'Rest or reduce'
+                });
+            }
+            
+            console.log('Training saved to session:', trainingData);
+        });
+    });
+</script>
+{% endblock %}
+
+

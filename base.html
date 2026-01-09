@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>{% block title %}AI Athlete Monitor{% endblock %}</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <!-- Tailwind CDN (dev only; swap to your compiled CSS if you have one) -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Optional: custom font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      color-scheme: dark;
+    }
+    body {
+      margin: 0;
+      font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background-color: #020617;
+      color: #e5e7eb;
+    }
+  </style>
+
+  {% block head_extra %}{% endblock %}
+</head>
+<body class="min-h-screen bg-slate-950 text-slate-100">
+
+  <!-- Top navbar -->
+  <header class="border-b border-slate-800/80 bg-slate-950/80 backdrop-blur-md">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between">
+      <div class="flex items-center gap-2">
+        <div class="h-8 w-8 rounded-2xl bg-gradient-to-br from-sky-400 to-violet-500 flex items-center justify-center text-xs font-semibold text-slate-950">
+          AI
+        </div>
+        <div>
+          <div class="text-sm font-semibold tracking-wide">Athlete Monitor</div>
+          <div class="text-[11px] text-slate-400 leading-tight">
+            Smart Training & Fatigue Analysis
+          </div>
+        </div>
+      </div>
+
+      <nav class="flex items-center gap-3 text-xs sm:text-sm">
+        {% if current_user.is_authenticated %}
+          <span class="hidden sm:inline text-slate-400">
+            Signed in as <span class="text-sky-300 font-medium">{{ current_user.first_name }}</span>
+          </span>
+          <a href="{{ url_for('dashboard') }}"
+             class="px-3 py-1.5 rounded-full text-slate-100 border border-slate-600/70 hover:border-sky-400/70 hover:text-sky-200 text-xs">
+            Dashboard
+          </a>
+          <form method="GET" action="{{ url_for('logout') }}" class="inline">
+            <button
+              type="submit"
+              class="px-3 py-1.5 rounded-full bg-gradient-to-r from-sky-400 to-violet-500 text-slate-950 text-xs font-semibold hover:from-sky-300 hover:to-violet-400">
+              Logout
+            </button>
+          </form>
+        {% else %}
+          <a href="{{ url_for('login') }}"
+             class="px-3 py-1.5 rounded-full text-slate-100 border border-slate-600/70 hover:border-sky-400/70 hover:text-sky-200 text-xs">
+            Login
+          </a>
+          <a href="{{ url_for('register') }}"
+             class="px-3 py-1.5 rounded-full bg-gradient-to-r from-sky-400 to-violet-500 text-slate-950 text-xs font-semibold hover:from-sky-300 hover:to-violet-400">
+            Register
+          </a>
+        {% endif %}
+      </nav>
+    </div>
+  </header>
+
+  <!-- Page content -->
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+    <!-- Load SessionManager FIRST -->
+    <script src="{{ url_for('static', filename='js/sessionManager.js') }}"></script>
+    
+    <!-- Then load your other scripts -->
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
+
+</body>
+
+</html>

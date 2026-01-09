@@ -1,0 +1,127 @@
+{% extends "base.html" %}
+
+{% block title %}Alerts • AI Athlete Monitor{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-slate-950 bg-[radial-gradient(circle_at_top,_#f97373_0,_transparent_55%),_radial-gradient(circle_at_bottom,_#6366f1_0,_transparent_55%)]">
+  <div class="max-w-5xl mx-auto px-4 sm:px-6 py-8 space-y-6">
+
+    <!-- Header -->
+    <div class="flex items-center justify-between gap-3">
+      <div>
+        <p class="text-xs uppercase tracking-[0.24em] text-slate-400">Risk alerts</p>
+        <h1 class="text-2xl font-semibold text-slate-50">
+          Flagged training sessions
+        </h1>
+        <p class="mt-1 text-sm text-slate-400">
+          Sessions highlighted by the AI analysis as potential overtraining or elevated‑risk events.
+        </p>
+      </div>
+      <a href="{{ url_for('dashboard') }}"
+         class="hidden sm:inline-flex items-center gap-1 px-3 py-1.5 rounded-full border border-slate-600/70
+                text-[11px] text-slate-200 hover:border-rose-400/70 hover:text-rose-200">
+        ← Back to dashboard
+      </a>
+    </div>
+
+    <!-- Summary -->
+    <div class="rounded-2xl border border-rose-500/50 bg-rose-500/10 backdrop-blur-xl px-4 py-3 flex items-center justify-between gap-3">
+      <div>
+        <p class="text-[11px] uppercase tracking-[0.18em] text-rose-200">
+          Total flagged sessions
+        </p>
+        <p class="mt-1 text-2xl font-semibold text-rose-100">
+          {{ total_flagged or 0 }}
+        </p>
+      </div>
+      <p class="text-[11px] text-rose-100/80 max-w-xs">
+        Use these alerts to discuss training adjustments with your coach or medical staff.
+      </p>
+    </div>
+
+    <!-- Flagged sessions list -->
+    <div class="rounded-2xl border border-slate-700/70 bg-slate-900/80 backdrop-blur-xl">
+      <div class="px-4 py-3 border-b border-slate-800/80 flex items-center justify-between">
+        <h2 class="text-sm font-semibold text-slate-100">Flagged sessions</h2>
+        <span class="text-[11px] text-slate-400">
+          Newest first
+        </span>
+      </div>
+
+      <div class="divide-y divide-slate-800/80">
+        {% if flagged_sessions %}
+          {% for s in flagged_sessions %}
+          <div class="px-4 py-3 space-y-1.5">
+            <div class="flex items-center justify-between gap-3">
+              <div>
+                <p class="text-sm font-medium text-slate-50">
+                  {{ s.timestamp.strftime('%b %d, %Y • %I:%M %p') if s.timestamp else 'Session' }}
+                </p>
+                <p class="text-xs text-slate-400">
+                  {{ s.duration }} min · {{ s.heart_rate }} bpm · fatigue {{ s.fatigue_level }}/10
+                </p>
+              </div>
+              <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full
+                           bg-rose-500/15 text-[11px] text-rose-200 border border-rose-500/40">
+                <span class="h-1.5 w-1.5 rounded-full bg-rose-400"></span>
+                Flagged
+              </span>
+            </div>
+
+            {% if s.alerts %}
+            <ul class="mt-1 text-[11px] text-rose-100/90 space-y-1">
+              {% for a in s.alerts %}
+              <li class="flex items-start gap-2">
+                <span class="mt-1 h-1 w-1 rounded-full bg-rose-400"></span>
+                <span>{{ a }}</span>
+              </li>
+              {% endfor %}
+            </ul>
+            {% endif %}
+
+            {% if s.notes %}
+            <p class="mt-1 text-[11px] text-slate-400">
+              Athlete notes: {{ s.notes }}
+            </p>
+            {% endif %}
+          </div>
+          {% endfor %}
+        {% else %}
+          <div class="px-4 py-6 text-sm text-slate-400">
+            No sessions are currently flagged. Keep logging your training to allow the system to detect risks.
+          </div>
+        {% endif %}
+      </div>
+    </div>
+
+  </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        displaySessionAlerts();
+        setInterval(displaySessionAlerts, 5000); // Refresh every 5 seconds
+    });
+    
+    function displaySessionAlerts() {
+        const alerts = sessionManager.getSessionAlerts();
+        const container = document.getElementById('alertsContainer');
+        
+        if (alerts.length === 0) {
+            container.innerHTML = '<p>No alerts yet.</p>';
+            return;
+        }
+        
+        container.innerHTML = alerts.map(alert => `
+            <div class="alert alert--${alert.priority}">
+                <h4>${alert.title}</h4>
+                <p>${alert.description}</p>
+                <p><strong>Action:</strong> ${alert.action}</p>
+                <small>${new Date(alert.timestamp).toLocaleTimeString()}</small>
+            </div>
+        `).join('');
+    }
+</script>
+{% endblock %}
+
